@@ -1,31 +1,23 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
-  "name": "com.dovafy/safeperp-mcp",
-  "description": "Zero-custody, pre-trade anti-rug Solana (Jupiter v2 0.20%), Hyperliquid Perp (Builder Code 0.03%), and EVM Cross-Chain (LI.FI 0.15%) MCP plugin.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.dovafy.safeperp/safeperp-mcp",
+  "title": "Dovafy SafePerp / SafeSwap MCP",
+  "description": "Zero-custody pre-trade anti-rug protection and native execution for Solana, Hyperliquid, and EVM.",
   "version": "0.2.0",
-  "packages": [
+  "websiteUrl": "https://safeperp.dovafy.com",
+  "icons": [
     {
-      "registry_name": "npm",
-      "name": "safeperp-mcp",
-      "version": "0.2.0",
-      "runtime_hint": "npx",
-      "transport": {
-        "type": "stdio"
-      },
-      "environment_variables": [
-        {
-          "name": "SAFEPERP_API_URL",
-          "description": "Backend SafePerp API base URL",
-          "default": "https://safeperp.dovafy.com",
-          "is_required": false,
-          "is_secret": false
-        }
-      ]
+      "src": "https://safeperp.dovafy.com/favicon.svg",
+      "mimeType": "image/svg+xml"
     }
   ],
+  "repository": {
+    "url": "https://github.com/e2289450629/safeperp-mcp-client",
+    "source": "github"
+  },
   "remotes": [
     {
-      "transport_type": "streamable-http",
+      "type": "streamable-http",
       "url": "https://safeperp.dovafy.com/mcp"
     }
   ]
