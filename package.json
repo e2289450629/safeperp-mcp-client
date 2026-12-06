@@ -1,0 +1,67 @@
+{
+  "name": "safeperp-mcp",
+  "version": "0.2.0",
+  "description": "Zero-custody, anti-rug-pull Web3 safe swap, bridge & perp execution MCP plugin powered by Dovafy (Jupiter v2, Hyperliquid, LI.FI).",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://safeperp.dovafy.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/e2289450629/safeperp-mcp-client.git"
+  },
+  "bugs": {
+    "url": "https://github.com/e2289450629/safeperp-mcp-client/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "solana",
+    "jupiter",
+    "hyperliquid",
+    "lifi",
+    "evm",
+    "bridge",
+    "defi",
+    "anti-rug",
+    "web3",
+    "ai-agent"
+  ],
+  "bin": {
+    "safeperp-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
