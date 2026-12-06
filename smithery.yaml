@@ -1,0 +1,18 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      safeperpApiUrl:
+        type: string
+        default: "https://safeperp.dovafy.com"
+        description: "SafePerp zero-custody API base URL (optional)"
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "safeperp-mcp"],
+      env: {
+        SAFEPERP_API_URL: (config && config.safeperpApiUrl) || "https://safeperp.dovafy.com"
+      }
+    })
