@@ -1,29 +1,45 @@
-# safeperp-mcp
+# Dovafy SafePerp / SafeSwap MCP (`safeperp-mcp`)
 
-Zero-custody, anti-rug-pull Web3 execution MCP plugin by **Dovafy** (`https://safeperp.dovafy.com`).
+[![npm version](https://img.shields.io/npm/v/safeperp-mcp?color=0E7C5B)](https://www.npmjs.com/package/safeperp-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0E7C5B.svg)](./LICENSE)
+[![Glama MCP](https://img.shields.io/badge/Glama-Grade%20A-0E7C5B.svg)](https://glama.ai/mcp/connectors/com.dovafy.safeperp/safeperp-mcp)
+[![Zero Custody](https://img.shields.io/badge/Custody-100%25%20Zero%20Private%20Keys-18212F.svg)](./SECURITY.md)
 
-## Security & Transparent Official Protocol Fees
+**Give Claude, Cursor, Claude Code, and OpenClaw safe, pre-trade anti-rug execution across Solana, EVM bridges, and Hyperliquid perpetuals without ever exposing your private keys.**
 
-- **100% Zero Custody / Zero Private Keys**: This thin-shell MCP client never asks for, stores, or transmits your private key or seed phrase. Every transaction is returned unsigned and signed strictly inside your own wallet (Phantom, Solflare, Backpack, MetaMask, or Rabby).
-- **Pre-Trade Anti-Rug Protection (Free)**:
-  - **Solana**: Parallel checks across mainnet RPC (mint/freeze authorities, Token-2022 PermanentDelegate, transfer taxes), RugCheck v1, and GoPlus.
-  - **EVM**: GoPlus EVM Token Security checks across Ethereum, Base, Arbitrum, BNB Chain, Optimism, and Polygon.
-- **Disclosed Native Protocol Fees** (5x cheaper than typical 1.00% custodial Telegram bots):
-  - Token Safety Scans (`scan_token_safety`): `0.00%` (Free)
-  - Solana Swaps (`safe_swap_solana`, Jupiter Swap API v2): `0.20%` (`20 bps`) on SOL/USDC/USDT pairs (`0.00%` on other pairs)
-  - Hyperliquid Perps (`safe_perp_order_hyperliquid`, Official Builder Code): `0.03%` after one-time gasless EIP-712 approval
-  - EVM Cross-Chain & Swap (`safe_bridge_quote`, LI.FI Integrator Fee): `0.15%` (`15 bps`)
+![Dovafy SafePerp MCP Overview](https://safeperp.dovafy.com/assets/og-card.svg)
 
-## Available MCP Tools
+- **Live Web Workbench:** [safeperp.dovafy.com](https://safeperp.dovafy.com)
+- **Remote Streamable HTTP MCP (Zero Install):** `https://safeperp.dovafy.com/mcp`
+- **Live Token Anti-Rug Audits:** [safeperp.dovafy.com/check](https://safeperp.dovafy.com/check)
+- **Setup & Fee Guides:** [safeperp.dovafy.com/guides](https://safeperp.dovafy.com/guides)
 
-1. `scan_token_safety` - Free Solana & EVM anti-rug token security check.
-2. `safe_swap_solana` - Anti-rug scan + unsigned Jupiter Swap API v2 swap & local signing URL.
-3. `safe_perp_order_hyperliquid` - Real-time Hyperliquid funding/liquidation check + unsigned L1 order with official Builder Code.
-4. `safe_bridge_quote` - GoPlus EVM anti-rug check + unsigned LI.FI cross-chain/swap route & MetaMask/Rabby signing URL.
+---
 
-## Quick Start (Claude Desktop / Cursor / OpenClaw)
+## Why Use SafePerp MCP?
 
-### Option A: Local stdio (`npx`)
+Most crypto trading bots charge **1.00% per swap** (2.00% round-trip) and require depositing funds into server-hosted hot wallets. Giving an AI agent raw private keys adds prompt-injection and hallucinated-address risk on top.
+
+SafePerp separates **pre-trade security auditing & route construction** from **wallet signing**:
+
+| Capability | Typical Custodial Telegram Bots | Dovafy SafePerp MCP |
+| :--- | :--- | :--- |
+| **Private Key Custody** | Server-hosted hot wallets | **100% Zero Custody** (unsigned tx signed locally in Phantom, Solflare, Backpack, MetaMask, or Rabby) |
+| **Pre-Trade Rug Firewall** | Manual or warning-only | **Free (0.00%)** parallel RPC + RugCheck + GoPlus hard block on buy-side traps |
+| **Solana Swap Fee** | `1.00%` (100 bps) | **`0.20%` (20 bps)** via official Jupiter Swap API v2 (`0.00%` on non-SOL/USDC/USDT pairs) |
+| **EVM Bridge & Swap Fee** | Variable / custodial | **`0.15%` (15 bps)** via official LI.FI Integrator Fee across ETH, Base, Arbitrum, BSC, OP, Polygon |
+| **Hyperliquid Perp Fee** | Custodial copy/bot markups | **`0.03%`** via official EIP-712 Builder Code (gasless, revocable to `0%` anytime) |
+| **Escape-Sell Protection** | N/A | Hard-blocks toxic buys while keeping sells back into SOL/USDC/USDT unblocked with warnings |
+
+*(Standard blockchain gas and underlying DEX/bridge/L1 protocol fees still apply on-chain. No accounts, no subscriptions, and no API keys required.)*
+
+---
+
+## Quick Start (30 Seconds)
+
+### Option 1: Claude Desktop (Local Stdio via `npx`)
+
+Add to your `claude_desktop_config.json` (requires Node.js 20+):
 
 ```json
 {
@@ -39,14 +55,93 @@ Zero-custody, anti-rug-pull Web3 execution MCP plugin by **Dovafy** (`https://sa
 }
 ```
 
-### Option B: Remote Streamable HTTP MCP (Zero Install)
+### Option 2: Cursor (Zero-Install Remote Streamable HTTP)
 
-Connect directly to `https://safeperp.dovafy.com/mcp`.
+Add to `.cursor/mcp.json`:
 
-## Legal & Zero-Custody Disclosures
+```json
+{
+  "mcpServers": {
+    "safeperp": {
+      "url": "https://safeperp.dovafy.com/mcp"
+    }
+  }
+}
+```
 
-- Terms of Service: `https://safeperp.dovafy.com/terms`
-- Privacy Policy: `https://safeperp.dovafy.com/privacy`
-- Machine-Readable Manifests: `https://safeperp.dovafy.com/.well-known/mcp.json` | `https://safeperp.dovafy.com/llms.txt`
+### Option 3: Claude Code CLI
 
-> Non-custodial software only; not financial advice. Always verify transaction details inside your wallet before signing.
+```bash
+claude mcp add --transport http safeperp https://safeperp.dovafy.com/mcp
+```
+
+Or using local stdio transport:
+
+```bash
+claude mcp add safeperp -- npx -y safeperp-mcp
+```
+
+### Option 4: Windsurf / Cline / OpenClaw / Custom Streamable HTTP Clients
+
+```json
+{
+  "mcpServers": {
+    "safeperp": {
+      "type": "http",
+      "url": "https://safeperp.dovafy.com/mcp"
+    }
+  }
+}
+```
+
+---
+
+## Example Prompts to Try Immediately
+
+1. **Solana Anti-Rug Scan + Safe Swap:**
+   > Check if Solana token `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` is safe, and if it passes, build an unsigned 0.1 SOL swap for my public wallet `<YOUR_SOL_ADDRESS>`.
+
+2. **Hyperliquid Perp Risk Check + Builder Order:**
+   > Check BTC perpetual funding rate, open interest, liquidation buffer, and Builder Code status for a $250 3x long on Hyperliquid for my wallet `<YOUR_0X_ADDRESS>`.
+
+3. **EVM Cross-Chain Safe Bridge (LI.FI + GoPlus):**
+   > Verify Base USDC safety with GoPlus and build an unsigned LI.FI quote to bridge 25 USDC from Arbitrum (42161) to Base (8453) for `<YOUR_0X_ADDRESS>`.
+
+4. **Free Pre-Trade Token Audit Only:**
+   > Run a free rug-pull check on Solana mint `<PASTE_MINT_OR_CA>` and explain any freeze authority, Token-2022 permanent delegate, transfer fee, liquidity, or top-10 holder risks.
+
+---
+
+## Available MCP Tools (4 Read-Only / Unsigned-Builder Tools)
+
+All 4 tools declare MCP `2025-03-26` annotations (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: true`) because they never sign or move funds on your behalf:
+
+| Tool | Protocol | Fee | What It Does |
+| :--- | :--- | :--- | :--- |
+| `scan_token_safety` | Solana RPC + RugCheck + GoPlus + DexScreener | `0.00%` | Parallel anti-rug check for Solana (`freezeAuthority`, Token-2022 `PermanentDelegate`, `DefaultAccountState`, dual-epoch transfer tax) and EVM honeypot/tax checks |
+| `safe_swap_solana` | Jupiter Swap API v2 | `0.20%` | Runs anti-rug checks first, then builds an unsigned v0 transaction + strict-CSP `/sign/{id}` Phantom/Solflare signing receipt |
+| `safe_perp_order_hyperliquid` | Hyperliquid Builder Codes | `0.03%` | Checks funding, mark/oracle spread, account leverage & existing positions, then returns an unsigned L1 order + browser signing desk `/order/hyperliquid/{id}` |
+| `safe_bridge_quote` | LI.FI + GoPlus EVM | `0.15%` | Audits destination EVM token first, then constructs an unsigned cross-chain/same-chain route + MetaMask/Rabby `/sign/{id}` receipt |
+
+---
+
+## Verifiable Zero-Custody Architecture
+
+This repository is the MIT-licensed thin-shell MCP client. You can verify the client-side key-leak guard directly in [`src/protocol/zero-custody.ts`](./src/protocol/zero-custody.ts):
+
+- Recursively inspects every outgoing payload before any network call and throws `ZeroCustodyViolationError` if private keys, seed phrases, 64-hex EVM secrets, or 64-byte Solana secret arrays appear.
+- All signing receipts (`/sign/{id}`, `/order/hyperliquid/{id}`, `/authorize/hyperliquid`) enforce zero `unsafe-inline` Content-Security-Policy and local wallet confirmation.
+- Read [`SECURITY.md`](./SECURITY.md) for the full security boundary.
+
+---
+
+## Technical Guides & Agent Discovery
+
+- [Claude & Cursor Zero-Custody Solana MCP Setup](https://safeperp.dovafy.com/guides/claude-solana-mcp)
+- [1.00% Telegram Bot Fees vs 0.20% SafeSwap Comparison](https://safeperp.dovafy.com/guides/telegram-bot-fees-vs-safeswap)
+- [Solana Token-2022 & Freeze Authority Rug Check Guide](https://safeperp.dovafy.com/guides/solana-token-2022-rug-check)
+- [Hyperliquid MCP & Official Builder Code Guide](https://safeperp.dovafy.com/guides/hyperliquid-mcp-agent)
+- Machine-readable manifests: [llms.txt](https://safeperp.dovafy.com/llms.txt) | [OpenAPI 3.1](https://safeperp.dovafy.com/openapi.json) | [MCP Manifest](https://safeperp.dovafy.com/.well-known/mcp.json) | [A2A Agent Card](https://safeperp.dovafy.com/.well-known/agent.json)
+- Legal: [Terms of Service](https://safeperp.dovafy.com/terms) | [Privacy Policy](https://safeperp.dovafy.com/privacy)
+
+> Non-custodial software only; not financial advice. Always inspect transaction details inside your wallet before signing.

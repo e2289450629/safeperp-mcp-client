@@ -25,6 +25,22 @@ export const RiskFlagSchema = z.object({
 });
 export type RiskFlag = z.infer<typeof RiskFlagSchema>;
 
+export const TokenMarketMetricsSchema = z.object({
+  symbol: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  priceUsd: z.number().nonnegative().nullable().optional(),
+  liquidityUsd: z.number().nonnegative().nullable().optional(),
+  marketCapUsd: z.number().nonnegative().nullable().optional(),
+  fdvUsd: z.number().nonnegative().nullable().optional(),
+  volume24hUsd: z.number().nonnegative().nullable().optional(),
+  priceChange24hPct: z.number().nullable().optional(),
+  lpLockedPct: z.number().min(0).max(100).nullable().optional(),
+  top10HolderPct: z.number().min(0).max(100).nullable().optional(),
+  holderCount: z.number().int().nonnegative().nullable().optional(),
+  dexId: z.string().nullable().optional(),
+});
+export type TokenMarketMetrics = z.infer<typeof TokenMarketMetricsSchema>;
+
 export const SafetyReportSchema = z.object({
   chain: z.enum(['solana', 'evm']),
   tokenAddress: z.string(),
@@ -37,6 +53,7 @@ export const SafetyReportSchema = z.object({
   failedSources: z.array(z.string()),
   flags: z.array(RiskFlagSchema),
   mintDecimals: z.number().int().min(0).max(18).nullable().optional(),
+  marketMetrics: TokenMarketMetricsSchema.nullable().optional(),
   summary: z.string(),
   checkedAt: z.string(),
 });
@@ -182,9 +199,14 @@ export const HyperliquidRiskAssessmentSchema = z.object({
   maxLeverage: z.number().positive(),
   estimatedSizeCoins: z.string(),
   estimatedExecutionPrice: z.string(),
+  estimatedNotionalUsd: z.number().nonnegative().optional(),
   estimatedMarginUsd: z.number().nonnegative(),
   estimatedLiquidationPrice: z.number().nonnegative(),
   liquidationDistancePct: z.number(),
+  accountLeverage: z.number().positive().nullable().optional(),
+  accountMarginType: z.enum(['cross', 'isolated']).nullable().optional(),
+  hasExistingPosition: z.boolean().optional(),
+  leverageMismatch: z.boolean().optional(),
   decision: RiskLevelSchema,
   warnings: z.array(z.string()),
 });
@@ -231,6 +253,8 @@ export const HyperliquidPerpOrderResponseSchema = z.object({
   risk: HyperliquidRiskAssessmentSchema,
   feeDisclosure: FeeDisclosureSchema,
   orderPayload: HyperliquidOrderPayloadSchema.nullable(),
+  signSessionId: z.string().nullable().optional(),
+  signUrl: z.string().nullable().optional(),
   instructions: z.string(),
 });
 export type HyperliquidPerpOrderResponse = z.infer<typeof HyperliquidPerpOrderResponseSchema>;
@@ -264,6 +288,8 @@ export const SafeBridgeQuoteSummarySchema = z.object({
   estimatedDurationSec: z.number().nonnegative().nullable().optional(),
   toolName: z.string().nullable().optional(),
   gasCostUsd: z.string().nullable().optional(),
+  protocolFeeUsd: z.string().nullable().optional(),
+  totalFeeCostPct: z.string().nullable().optional(),
   warnings: z.array(z.string()).optional(),
 });
 export type SafeBridgeQuoteSummary = z.infer<typeof SafeBridgeQuoteSummarySchema>;
@@ -283,7 +309,7 @@ export type SafeBridgeQuoteResponse = z.infer<typeof SafeBridgeQuoteResponseSche
 
 export const SignSessionPayloadSchema = z.object({
   id: z.string(),
-  chain: z.enum(['solana', 'evm']),
+  chain: z.enum(['solana', 'evm', 'hyperliquid']),
   status: z.enum(['PENDING', 'SUBMITTED']).default('PENDING'),
   txSignature: z.string().nullable().optional(),
   jupiterRequestId: z.string().nullable().optional(),
@@ -297,5 +323,19 @@ export const SignSessionPayloadSchema = z.object({
   evmTransactionRequest: EvmTransactionRequestSchema.nullable().optional(),
   evmApprovalAddress: z.string().nullable().optional(),
   evmBridgeQuote: SafeBridgeQuoteSummarySchema.nullable().optional(),
+  hyperliquidRisk: HyperliquidRiskAssessmentSchema.nullable().optional(),
+  hyperliquidOrderPayload: HyperliquidOrderPayloadSchema.nullable().optional(),
+  hyperliquidOrderSummary: z
+    .object({
+      coin: z.string(),
+      isBuy: z.boolean(),
+      sizeUsd: z.number().positive(),
+      leverage: z.number().positive(),
+      orderType: z.enum(['market', 'limit']),
+      limitPrice: z.number().positive().nullable().optional(),
+      reduceOnly: z.boolean(),
+    })
+    .nullable()
+    .optional(),
 });
 export type SignSessionPayload = z.infer<typeof SignSessionPayloadSchema>;

@@ -45,7 +45,7 @@ export class SafePerpApiClient {
     this.baseUrl = rawUrl.replace(/\/+$/, '');
     this.apiKey = options.apiKey ?? process.env.SAFEPERP_API_KEY;
     this.fetchFn = options.fetchFn ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? 15_000;
+    this.timeoutMs = options.timeoutMs ?? 22_000;
   }
 
   private async postJson<T>(path: string, payload: unknown): Promise<T> {
@@ -93,12 +93,28 @@ export class SafePerpApiClient {
     }
 
     if (!res.ok) {
-      const errObj = parsed as { error?: string; code?: string };
-      throw new SafePerpApiError(
-        errObj.error ?? `SafePerp API returned HTTP ${res.status}`,
-        res.status,
-        errObj.code,
-      );
+      const errObj = parsed as {
+        error?: string;
+        code?: string;
+        retryable?: boolean;
+        details?: { fieldErrors?: Record<string, string[]> };
+      };
+      const parts: string[] = [
+        `${errObj.error ?? `SafePerp API returned HTTP ${res.status}`}${errObj.code ? ` [${errObj.code}]` : ''}`,
+      ];
+      if (errObj.details?.fieldErrors) {
+        const fieldLines = Object.entries(errObj.details.fieldErrors)
+          .filter(([, msgs]) => Array.isArray(msgs) && msgs.length > 0)
+          .map(([field, msgs]) => `${field}: ${msgs.join('; ')}`);
+        if (fieldLines.length > 0) {
+          parts.push(`Fields: ${fieldLines.join(' | ')}`);
+          parts.push('Examples: 0.1 SOL => "100000000", 10 USDC => "10000000", 0.50% slippage => 50 bps.');
+        }
+      }
+      if (res.status === 429 || errObj.retryable) {
+        parts.push('Rate limited upstream: wait a few seconds and retry with the same arguments.');
+      }
+      throw new SafePerpApiError(parts.join(' '), res.status, errObj.code);
     }
 
     return parsed as T;

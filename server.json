@@ -3,7 +3,7 @@
   "name": "com.dovafy.safeperp/safeperp-mcp",
   "title": "Dovafy SafePerp / SafeSwap MCP",
   "description": "Zero-custody pre-trade anti-rug protection and native execution for Solana, Hyperliquid, and EVM.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://safeperp.dovafy.com",
   "icons": [
     {

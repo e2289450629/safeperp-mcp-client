@@ -37,7 +37,7 @@ function formatSwapResponse(res: SafeSwapSolanaResponse): string {
     `SafeSwap Solana Status: ${res.status}`,
     `Anti-Rug Decision: ${res.safety.decision} (Risk Score: ${res.safety.riskScore}/100)`,
     `Safety Summary: ${res.safety.summary}`,
-    `Transparent Fee Disclosure: ${res.feeDisclosure.feePercent} (${res.feeDisclosure.feeBps} bps) — ${res.feeDisclosure.note}`,
+    `Transparent Fee Disclosure: ${res.feeDisclosure.feePercent} (${res.feeDisclosure.feeBps} bps) - ${res.feeDisclosure.note}`,
   ];
 
   if (res.quote) {
@@ -64,7 +64,7 @@ export function createSafePerpMcpServer(options: CreateSafePerpMcpServerOptions 
 
   const server = new McpServer({
     name: 'safeperp-mcp',
-    version: '0.2.0',
+    version: '0.2.1',
   });
 
   server.tool(
@@ -74,6 +74,13 @@ export function createSafePerpMcpServer(options: CreateSafePerpMcpServerOptions 
       chain: z.enum(['solana', 'evm']).optional().describe('Target chain family (default solana)'),
       chainId: z.number().int().positive().optional().describe('EVM chainId (required when chain=evm, e.g. 8453 Base, 42161 Arbitrum)'),
       tokenAddress: z.string().describe('Solana base58 token mint or EVM 0x token contract address'),
+    },
+    {
+      title: 'Pre-Trade Anti-Rug Token Safety Scan',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
     },
     async ({ chain, chainId, tokenAddress }) => {
       try {
@@ -97,15 +104,22 @@ export function createSafePerpMcpServer(options: CreateSafePerpMcpServerOptions 
 
   server.tool(
     'safe_swap_solana',
-    'Zero-custody Solana safe swap constructor powered by Jupiter Swap API v2. Automatically runs free pre-trade anti-rug checks first, then builds an unsigned transaction with a transparent 0.20% official platform fee on supported SOL/USDC/USDT pairs (0% on unsupported pairs). Returns an unsigned transaction and non-custodial signing URL — never asks for or transmits private keys.',
+    'Zero-custody Solana safe swap constructor powered by Jupiter Swap API v2. Automatically runs free pre-trade anti-rug checks first, then builds an unsigned ExactIn transaction with a transparent 0.20% SafePerp platform fee on supported SOL/USDC/USDT pairs (0.00% platform fee on unsupported pairs; standard network/DEX fees apply). Returns an unsigned transaction and non-custodial signing URL - never asks for or transmits private keys.',
     {
       inputMint: z.string().describe('Input token mint address (e.g., WSOL So11111111111111111111111111111111111111112)'),
       outputMint: z.string().describe('Output token mint address'),
       amount: z.string().describe('Swap amount in raw base units (integer string, e.g., 100000000 for 0.1 SOL)'),
       userPublicKey: z.string().describe('User Solana wallet PUBLIC address (never pass a private key)'),
       slippageBps: z.number().int().min(1).max(1500).optional().describe('Slippage tolerance in basis points (default 100 = 1%, max 1500 = 15%)'),
-      swapMode: z.enum(['ExactIn', 'ExactOut']).optional().describe('Jupiter swap mode (default ExactIn)'),
+      swapMode: z.enum(['ExactIn', 'ExactOut']).optional().describe('Jupiter swap mode: ExactIn (default; required for fee-enabled SOL/USDC/USDT pairs) or ExactOut (0% pairs only)'),
       acknowledgeHighRisk: z.boolean().optional().describe('Set true only to override non-critical high-risk warnings; critical honeypot flags remain hard-blocked'),
+    },
+    {
+      title: 'Build Unsigned Safe Solana Swap (Jupiter v2)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     async (args) => {
       try {
@@ -142,20 +156,30 @@ export function createSafePerpMcpServer(options: CreateSafePerpMcpServerOptions 
       userAddress: z.string().describe('User EVM 0x PUBLIC wallet address (never private key)'),
       acknowledgeHighRisk: z.boolean().optional().describe('Override non-critical tight-liquidation warnings'),
     },
+    {
+      title: 'Build Unsigned Hyperliquid Perpetual Order',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     async (args) => {
       try {
         const res: HyperliquidPerpOrderResponse = await apiClient.buildHyperliquidPerpOrder(args);
         const text = [
           `SafePerp Hyperliquid Status: ${res.status}`,
-          `Market: ${res.risk.coin} | Mark: $${res.risk.markPrice} | Est. Liq: $${res.risk.estimatedLiquidationPrice} (${res.risk.liquidationDistancePct}% buffer)`,
+          `Market: ${res.risk.coin} | Mark: $${res.risk.markPrice} | Size: ${res.risk.estimatedSizeCoins} ${res.risk.coin} (~$${res.risk.estimatedNotionalUsd ?? args.sizeUsd} USD)`,
           `Risk Decision: ${res.risk.decision} | Funding (Annualized): ${res.risk.fundingRateAnnualizedPct}%`,
           `Builder Approval: ${res.builderApproval.approved ? 'APPROVED' : `REQUIRED -> ${res.builderApproval.authorizeUrl}`}`,
+          res.signUrl ? `Hyperliquid Signing Desk URL: ${res.signUrl}` : '',
           `Transparent Fee: ${res.feeDisclosure.feePercent} - ${res.feeDisclosure.note}`,
           res.instructions,
           '',
           'Raw JSON:',
           JSON.stringify(res, null, 2),
-        ].join('\n');
+        ]
+          .filter(Boolean)
+          .join('\n');
         return { content: [{ type: 'text', text }] };
       } catch (err) {
         return {
@@ -183,6 +207,13 @@ export function createSafePerpMcpServer(options: CreateSafePerpMcpServerOptions 
       userAddress: z.string().describe('User EVM 0x PUBLIC wallet address (never private key)'),
       slippageBps: z.number().int().min(1).max(1500).optional().describe('Slippage tolerance in bps (default 100 = 1%)'),
       acknowledgeHighRisk: z.boolean().optional().describe('Override non-critical WARN flags on destination token'),
+    },
+    {
+      title: 'Build Unsigned Safe EVM Bridge or Swap (LI.FI)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     async (args) => {
       try {

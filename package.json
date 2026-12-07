@@ -1,6 +1,6 @@
 {
   "name": "safeperp-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-custody, anti-rug-pull Web3 safe swap, bridge & perp execution MCP plugin powered by Dovafy (Jupiter v2, Hyperliquid, LI.FI).",
   "license": "MIT",
   "type": "module",
