@@ -8,7 +8,7 @@ import { createSafePerpMcpServer } from './server.js';
 const CLEAN_MEME = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const USER_PUBKEY = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
 
-describe('SafePerpApiClient thin-shell HTTP client', () => {
+describe('SafePerpApiClient HTTP API adapter', () => {
   it('defaults to https://safeperp.dovafy.com', () => {
     const client = new SafePerpApiClient();
     expect(client.baseUrl).toBe('https://safeperp.dovafy.com');

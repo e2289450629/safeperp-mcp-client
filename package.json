@@ -1,7 +1,7 @@
 {
   "name": "safeperp-mcp",
   "version": "0.2.1",
-  "description": "Zero-custody, anti-rug-pull Web3 safe swap, bridge & perp execution MCP plugin powered by Dovafy (Jupiter v2, Hyperliquid, LI.FI).",
+  "description": "Zero-custody, anti-rug-pull Web3 safe swap, bridge & perp execution MCP server powered by Dovafy (Jupiter v2, Hyperliquid, LI.FI).",
   "license": "MIT",
   "type": "module",
   "homepage": "https://safeperp.dovafy.com",
@@ -17,6 +17,7 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "solana",
     "jupiter",
@@ -49,6 +50,7 @@
     "access": "public"
   },
   "scripts": {
+    "start": "node dist/cli.js",
     "typecheck": "tsc --noEmit",
     "build": "tsup",
     "test": "vitest run",

@@ -1,11 +1,11 @@
-# Dovafy SafePerp / SafeSwap MCP (`safeperp-mcp`)
+# Dovafy SafePerp / SafeSwap MCP Server (`safeperp-mcp`)
 
 [![npm version](https://img.shields.io/npm/v/safeperp-mcp?color=0E7C5B)](https://www.npmjs.com/package/safeperp-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0E7C5B.svg)](./LICENSE)
 [![Glama MCP](https://img.shields.io/badge/Glama-Grade%20A-0E7C5B.svg)](https://glama.ai/mcp/connectors/com.dovafy.safeperp/safeperp-mcp)
 [![Zero Custody](https://img.shields.io/badge/Custody-100%25%20Zero%20Private%20Keys-18212F.svg)](./SECURITY.md)
 
-**Give Claude, Cursor, Claude Code, and OpenClaw safe, pre-trade anti-rug execution across Solana, EVM bridges, and Hyperliquid perpetuals without ever exposing your private keys.**
+**Open-source stdio MCP server (`McpServer` + `StdioServerTransport`) giving Claude, Cursor, Claude Code, and OpenClaw safe, pre-trade anti-rug execution across Solana, EVM bridges, and Hyperliquid perpetuals without ever exposing private keys.**
 
 ![Dovafy SafePerp MCP Overview](https://safeperp.dovafy.com/assets/og-card.svg)
 
@@ -125,13 +125,28 @@ All 4 tools declare MCP `2025-03-26` annotations (`readOnlyHint: true`, `destruc
 
 ---
 
-## Verifiable Zero-Custody Architecture
+## Verifiable Zero-Custody MCP Server Architecture
 
-This repository is the MIT-licensed thin-shell MCP client. You can verify the client-side key-leak guard directly in [`src/protocol/zero-custody.ts`](./src/protocol/zero-custody.ts):
+This repository is the MIT-licensed open-source **stdio MCP server** (`src/server.ts` + `src/cli.ts`, built with `@modelcontextprotocol/sdk`'s `McpServer` and `StdioServerTransport`) that connects local MCP hosts to the zero-custody SafePerp API (`https://safeperp.dovafy.com`). No API keys or environment variables are required to start the server or inspect its tools. You can verify the local private-key leak guard directly in [`src/protocol/zero-custody.ts`](./src/protocol/zero-custody.ts):
 
 - Recursively inspects every outgoing payload before any network call and throws `ZeroCustodyViolationError` if private keys, seed phrases, 64-hex EVM secrets, or 64-byte Solana secret arrays appear.
 - All signing receipts (`/sign/{id}`, `/order/hyperliquid/{id}`, `/authorize/hyperliquid`) enforce zero `unsafe-inline` Content-Security-Policy and local wallet confirmation.
 - Read [`SECURITY.md`](./SECURITY.md) for the full security boundary.
+
+### Build & Run Locally (Node.js 20+ or Docker)
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Or run the containerized stdio MCP server via Docker:
+
+```bash
+docker build -t safeperp-mcp .
+docker run -i --rm safeperp-mcp
+```
 
 ---
 
